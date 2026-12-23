@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+  		<meta charset="UTF-8">
+  		<title>HaveAHollyJollyTime</title>
+
+  		<style>
+			body {
+				/* Background */
+  				background-color: #18181b;
+  				color: #f4f4f5;
+  				font-family: sans-serif;
+  				text-align: center;  				
+				height: calc(100vh - 40px);
+  				sizing: border-box;
+
+  				/* Border */
+  				border: 2px solid #343438;
+  				border-radius: 20px;
+  				margin: 20px;
+  				padding: 40px;
+			}
+
+  			#nextLink {
+    				display: inline-block;
+    				margin-top: 25px;
+    				padding: 12px 24px;
+    				border: 2px solid #d4d4d8;
+   				border-radius: 12px;
+    				color: #f4f4f5;
+    				text-decoration: none; /* Removes the default link underline */
+    				font-size: 1.1rem;
+
+    				opacity: 0;
+    				visibility: hidden;
+    				transition: opacity 1s ease, background-color 0.2s ease;
+  			}
+
+  			#nextLink:hover {
+   				background-color: #27272a;
+  			}
+
+  			#nextLink.visible {
+    				opacity: 1;
+    				visibility: visible;
+  			}
+
+  			.side-decal {
+    				position: absolute;
+    				top: 50%; /* Moves the top edge to the vertical middle of the screen */
+    				transform: translateY(-50%); /* Pulls it up by half its own height so it's dead-center */
+    				width: 120px; /* Adjust size as needed */
+   				height: auto;
+    				pointer-events: none; /* Lets you click right through the image */
+    				z-index: 10;
+  			}
+
+  			.left-side {
+    				left: 50px; /* Distance from the left edge of the window (just inside your border) */
+				width: 200px;
+  			}
+
+  			.right-side {
+   				right: 50px; /* Distance from the right edge of the window */
+				width: 200px;
+  			}
+		</style>
+	</head>
+	<body>
+  		<h1 id="heading">Have A Holly Jolly Time</h1>
+  		<br>
+
+		<video id="introVideo" width="720" controls>
+  			<source src="Video.mp4" type="video/mp4">
+		</video>
+
+		<br>
+		
+		<a id="nextLink" href="Goodluck.html">Begin suffering    &rarr;</a>
+
+		<img src="https://openclipart.org/image/200px/301212.webp" class="side-decal left-side" alt="">
+		<img src="https://openclipart.org/image/200px/12713.webp" class="side-decal right-side" alt="">
+
+		<script>
+  			const video = document.getElementById("introVideo");
+  			const nextLink = document.getElementById("nextLink");
+
+  			video.addEventListener("ended", () => {
+    				nextLink.classList.add("visible");
+  			});
+		</script>
+	</body>
+</html>
