@@ -79,23 +79,23 @@
             display: none;
         }
 
-	#cheatSheetButton {
-    position: fixed;
-    bottom: 0px;
-    right: 5px;
+		#cheatSheetButton {
+   		 	position: fixed;
+    		bottom: 0px;
+    		right: 5px;
 
-    color: #52525b;
-    font-size: 28px;
-    text-decoration: none;
+    		color: #52525b;
+    		font-size: 15px;
+    		text-decoration: none;
 
-    opacity: 0.35;
-    transition: opacity 0.2s, color 0.2s;
-}
+    		opacity: 0.15;
+    		transition: opacity 0.2s, color 0.2s;
+		}
 
-#cheatSheetButton:hover {
-    opacity: 1;
-    color: #f4f4f5;
-}
+		#cheatSheetButton:hover {
+    		opacity: 1;
+    		color: #f4f4f5;
+		}
     </style>
 </head>
 
@@ -283,19 +283,19 @@
                 document.getElementById("hintButton").hidden = false;
             }
 
-const playAgainButton = document.createElement("button");
-playAgainButton.textContent = "Play Again";
+			const playAgainButton = document.createElement("button");
+			playAgainButton.textContent = "Play Again";
 
-if (playerWon) {
-    playAgainButton.textContent = "Leave this place behind...";
-    playAgainButton.onclick = () => {
-        window.location.href = "ThereBeTreasure.html";
-    };
-} else {
-    playAgainButton.onclick = newGame;
-}
-
-document.getElementById("moves").appendChild(playAgainButton);
+			if (playerWon) {
+    			playAgainButton.textContent = "Leave this place behind...";
+    			playAgainButton.onclick = () => {
+       				window.location.href = "ThereBeTreasure.html";
+    			};
+			} else {
+    			playAgainButton.onclick = newGame;
+			}
+			
+			document.getElementById("moves").appendChild(playAgainButton);
         }
 
         function updateTimer() {
@@ -347,8 +347,6 @@ document.getElementById("moves").appendChild(playAgainButton);
         startTimer();
     </script>
 
-    <a id="cheatSheetButton" href="CheatSheet.html" target="_blank" title="Information">
-    ⓘ
-</a>
+    <a id="cheatSheetButton" href="CheatSheet.html" target="_blank" title="Information">ⓘ</a>
 </body>
 </html>
