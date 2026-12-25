@@ -1,28 +1,354 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-  		<meta charset="UTF-8">
-  		<title>Torture</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Torture</title>
 
-  		<style>
-			body {
-				/* Background */
-  				background-color: #18181b;
-  				color: #f4f4f5;
-  				font-family: sans-serif;
-  				text-align: center;  				
-				height: calc(100vh - 40px);
-  				sizing: border-box;
+    <style>
+        body {
+            background-color: #18181b;
+            color: #f4f4f5;
+            font-family: sans-serif;
+            text-align: center;
+            min-height: calc(100vh - 40px);
+            box-sizing: border-box;
+            border: 2px solid #343438;
+            border-radius: 20px;
+            margin: 20px;
+            padding: 40px;
+        }
 
-  				/* Border */
-  				border: 2px solid #343438;
-  				border-radius: 20px;
-  				margin: 20px;
-  				padding: 40px;
-			}
-		</style>
-	</head>
-	<body>
+        #timer {
+            font-family: monospace;
+            font-size: 28px;
+            margin: 15px;
+        }
 
-	</body>
+        #tower {
+            font-family: monospace;
+            white-space: pre;
+            font-size: 18px;
+            line-height: 1.2;
+            margin: 30px auto;
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        button {
+            background-color: #27272a;
+            color: #f4f4f5;
+            border: 1px solid #52525b;
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #3f3f46;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            min-height: 1.5em;
+        }
+
+        #hintButton {
+            display: inline-block;
+            background-color: #27272a;
+            color: #f4f4f5;
+            border: 1px solid #52525b;
+            border-radius: 6px;
+            padding: 10px 20px;
+            margin: 5px;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        #hintButton:hover {
+            background-color: #3f3f46;
+        }
+
+        #hintButton[hidden] {
+            display: none;
+        }
+
+	#cheatSheetButton {
+    position: fixed;
+    bottom: 0px;
+    right: 5px;
+
+    color: #52525b;
+    font-size: 28px;
+    text-decoration: none;
+
+    opacity: 0.35;
+    transition: opacity 0.2s, color 0.2s;
+}
+
+#cheatSheetButton:hover {
+    opacity: 1;
+    color: #f4f4f5;
+}
+    </style>
+</head>
+
+<body>
+    <h1>Torture</h1>
+    <h2 id="timer">15:00</h2>
+
+    <div id="tower"></div>
+
+    <p id="message" aria-live="polite">Loading game...</p>
+
+    <div id="moves"></div>
+
+    <a id="hintButton"
+       href="https://www.youtube.com/watch?v=qMFpOcLroOg"
+       target="_blank"
+       rel="noopener noreferrer"
+       hidden>Hint</a>
+
+    <script>
+        let tower;
+        let c2;
+        let c3;
+        let map;
+        let gameOver = false;
+        let computerTimer = null;
+        let losses = 0;
+
+        let timeLeft = 15 * 60;
+        let timeExpired = false;
+        let timerInterval = null;
+
+        function random(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function createMap() {
+            map = Array(51).fill(false);
+
+            for (let height = 1; height <= 50; height++) {
+                map[height] = [1, c2, c3].some(move =>
+                    height >= move && map[height - move] === false
+                );
+            }
+        }
+
+        function newGame() {
+            if (timeExpired) return;
+
+            if (computerTimer !== null) {
+                clearTimeout(computerTimer);
+                computerTimer = null;
+            }
+
+            tower = random(30, 50);
+            c2 = random(2, 5);
+
+            do {
+                c3 = random(3, 6);
+            } while (c3 <= c2 || (c2 === 3 && c3 === 5));
+
+            createMap();
+
+            while (tower > 0 && map[tower] !== true) {
+                tower--;
+            }
+
+            gameOver = false;
+            update();
+            message("Your turn. How much will you lower the tower?");
+        }
+
+        function displayTower() {
+            let display = "";
+            const top = tower % 5;
+
+            if (top !== 0) {
+                display += "-".repeat(top) + "\n";
+            }
+
+            for (let i = 0; i < Math.floor(tower / 5); i++) {
+                display += "-----\n";
+            }
+
+            document.getElementById("tower").textContent =
+                display + "\nTower Height: " + tower;
+        }
+
+        function message(text) {
+            document.getElementById("message").textContent = text;
+        }
+
+        function update() {
+            displayTower();
+
+            const container = document.getElementById("moves");
+            container.innerHTML = "";
+
+            if (gameOver || timeExpired) {
+                return;
+            }
+
+            const availableMoves = [1, c2, c3].filter(move => move <= tower);
+
+            availableMoves.forEach(move => {
+                const button = document.createElement("button");
+                button.textContent = move;
+                button.disabled = computerTimer !== null;
+                button.addEventListener("click", () => playerTurn(move));
+                container.appendChild(button);
+            });
+        }
+
+        function playerTurn(choice) {
+            if (gameOver || timeExpired ||
+                computerTimer !== null || choice > tower) {
+                return;
+            }
+
+            tower -= choice;
+
+            if (tower === 0) {
+                update();
+                endGame(true);
+                return;
+            }
+
+            update();
+            message("The computer is thinking...");
+
+            computerTimer = setTimeout(computerTurn, 700);
+            update();
+        }
+
+        function computerTurn() {
+            computerTimer = null;
+
+            if (gameOver || timeExpired) {
+                return;
+            }
+
+            const availableMoves = [1, c2, c3].filter(move => move <= tower);
+
+            // Choose a move that leaves the player in a losing position.
+            const winningMoves = availableMoves.filter(move =>
+                map[tower - move] === false
+            );
+
+            let amount;
+
+            if (winningMoves.length > 0) {
+                amount = winningMoves[random(0, winningMoves.length - 1)];
+            } else {
+                amount = availableMoves[random(0, availableMoves.length - 1)];
+            }
+
+            tower -= amount;
+
+            if (tower === 0) {
+                update();
+                endGame(false);
+                return;
+            }
+
+            update();
+            message("The computer lowered the tower by " + amount + ". Your turn.");
+        }
+
+        function endGame(playerWon) {
+            if (timeExpired) return;
+
+            gameOver = true;
+            computerTimer = null;
+            update();
+
+            message(playerWon
+                ? "About time! Hopefully you used the cheat sheet in the bottom right. Now hurry before the page locks."
+                : "Crazy? I was crazy once.");
+
+            if (!playerWon) {
+                losses++;
+            }
+
+            if (losses >= 10) {
+                document.getElementById("hintButton").hidden = false;
+            }
+
+const playAgainButton = document.createElement("button");
+playAgainButton.textContent = "Play Again";
+
+if (playerWon) {
+    playAgainButton.textContent = "Leave this place behind...";
+    playAgainButton.onclick = () => {
+        window.location.href = "ThereBeTreasure.html";
+    };
+} else {
+    playAgainButton.onclick = newGame;
+}
+
+document.getElementById("moves").appendChild(playAgainButton);
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+
+            document.getElementById("timer").textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+
+            document.getElementById("timer").style.color =
+                timeLeft <= 60 ? "#ef4444" : "#f4f4f5";
+        }
+
+        function lockGame() {
+            timeExpired = true;
+            gameOver = true;
+
+	    document.getElementById("cheatSheetButton").hidden = true;
+
+            if (computerTimer !== null) {
+                clearTimeout(computerTimer);
+                computerTimer = null;
+            }
+
+            update();
+            message("Time's up! Now you gotta sit here for a while.");
+        }
+
+        function startTimer() {
+            updateTimer();
+
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                }
+
+                updateTimer();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    lockGame();
+                }
+            }, 1000);
+        }
+
+        newGame();
+        startTimer();
+    </script>
+
+    <a id="cheatSheetButton" href="CheatSheet.html" target="_blank" title="Information">
+    ⓘ
+</a>
+</body>
 </html>
